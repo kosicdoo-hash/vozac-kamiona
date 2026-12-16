@@ -51,9 +51,16 @@ jobs:
 
       - name: Disable broken Android lint checks
         run: |
-          FILE=$(find "$HOME/.pub-cache/hosted/pub.dev" -path '*/image_picker_android-*/android/build.gradle' -print -quit)
-          test -n "$FILE"
-          printf '\nandroid { lint { disable += ["EasterEgg", "StopShip"] } }\n' >> "$FILE"
+          FILE=$(find "$HOME" /opt/hostedtoolcache -type f -path '*/image_picker_android-*/android/build.gradle' 2>/dev/null | head -n 1)
+          if [ -n "$FILE" ]; then
+            echo "Found: $FILE"
+            printf '\nandroid { lint { disable += ["EasterEgg", "StopShip"] } }\n' >> "$FILE"
+          else
+            echo "image_picker_android Gradle file not found"
+            exit 1
+          fi
+
+
 
       - name: Build APK
         working-directory: extracted/vozac_kamiona
