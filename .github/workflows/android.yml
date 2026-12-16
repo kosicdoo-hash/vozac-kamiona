@@ -49,16 +49,14 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
 
-      - name: Disable broken Android lint checks
+      - name: Locate image picker Gradle files
         run: |
-          FILE=$(find "$HOME" /opt/hostedtoolcache -type f -path '*/image_picker_android-*/android/build.gradle' 2>/dev/null | head -n 1)
-          if [ -n "$FILE" ]; then
-            echo "Found: $FILE"
-            printf '\nandroid { lint { disable += ["EasterEgg", "StopShip"] } }\n' >> "$FILE"
-          else
-            echo "image_picker_android Gradle file not found"
-            exit 1
-          fi
+          echo "Checking Flutter package locations..."
+          echo "HOME=$HOME"
+          echo "PUB_CACHE=${PUB_CACHE:-not set}"
+          find / -type f \( -name "build.gradle" -o -name "build.gradle.kts" \) -path "*image_picker_android*" 2>/dev/null | head -20
+
+
 
 
 
