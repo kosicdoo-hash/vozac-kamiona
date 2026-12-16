@@ -49,12 +49,14 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
 
+
+
       - name: Fix image picker Android lint
         run: |
-          FILE=$(find "$HOME/.pub-cache/hosted/pub.dev" -path '*/image_picker_android-*/android/build.gradle.kts' -print -quit)
+          FILE=$(find "$HOME/.pub-cache/hosted/pub.dev" -path '*/image_picker_android-*/android/build.gradle.kts' ! -path '*/example/*' -print -quit)
           test -n "$FILE"
+          echo "Updating: $FILE"
           printf '\nandroid { lint { disable += setOf("EasterEgg", "StopShip") } }\n' >> "$FILE"
-          echo "Lint configuration updated: $FILE"
 
 
       - name: Build APK
