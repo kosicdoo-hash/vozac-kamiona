@@ -49,6 +49,12 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
 
+      - name: Disable broken Android lint checks
+        run: |
+          FILE=$(find "$HOME/.pub-cache/hosted/pub.dev" -path '*/image_picker_android-*/android/build.gradle' -print -quit)
+          test -n "$FILE"
+          printf '\nandroid { lint { disable += ["EasterEgg", "StopShip"] } }\n' >> "$FILE"
+
       - name: Build APK
         working-directory: extracted/vozac_kamiona
         run: flutter build apk --release
