@@ -49,15 +49,12 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
 
-      - name: Locate image picker Gradle files
+      - name: Fix image picker Android lint
         run: |
-          echo "Checking Flutter package locations..."
-          echo "HOME=$HOME"
-          echo "PUB_CACHE=${PUB_CACHE:-not set}"
-          find / -type f \( -name "build.gradle" -o -name "build.gradle.kts" \) -path "*image_picker_android*" 2>/dev/null | head -20
-
-
-
+          FILE=$(find "$HOME/.pub-cache/hosted/pub.dev" -path '*/image_picker_android-*/android/build.gradle.kts' -print -quit)
+          test -n "$FILE"
+          printf '\nandroid { lint { disable += setOf("EasterEgg", "StopShip") } }\n' >> "$FILE"
+          echo "Lint configuration updated: $FILE"
 
 
       - name: Build APK
