@@ -9,3 +9,48 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Extract Flutter project ZIP
+        run: |
+          test -f vozac_kamiona_flutter.zip
+          unzip -q vozac_kamiona_flutter.zip -d extracted
+          test -f extracted/vozac_kamiona/pubspec.yaml
+
+      - name: Generate Android platform files
+        working-directory: extracted/vozac_kamiona
+        run: flutter create --platforms=android --org hr.vozac.kamiona .
+
+      - name: Get Flutter dependencies
+        working-directory: extracted/vozac_kamiona
+        run: flutter pub get
+
+      - name: Analyze Flutter code
+        working-directory: extracted/vozac_kamiona
+        run: flutter analyze
+
+      - name: Build release APK
+        working-directory: extracted/vozac_kamiona
+        run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vozac-kamiona-apk
+          path: extracted/vozac_kamiona/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
