@@ -53,4 +53,3 @@ jobs:
           name: vozac-kamiona-apk
           path: extracted/vozac_kamiona/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
-
